@@ -26,7 +26,7 @@ public class BookingsServices : IBookingsServices
                 phone,
                 email,
                 booking_date
-            FROM public.course_booking
+            FROM public.course_bookings
             ORDER BY booking_id desc;
             """;
 
@@ -46,7 +46,7 @@ public class BookingsServices : IBookingsServices
                 phone,
                 email,
                 booking_date
-            FROM public.course_booking
+            FROM public.course_bookings
             WHERE 
                 booking_id = @BookingId;
             """;
@@ -60,7 +60,7 @@ public class BookingsServices : IBookingsServices
         await connection.OpenAsync();
 
         string query = """
-            INSERT INTO public.course_booking
+            INSERT INTO public.course_bookings
                 (course_id, member_name, phone, email)
             VALUES
                 (@CourseId, @MemberName, @Phone, @Email)
@@ -77,7 +77,7 @@ public class BookingsServices : IBookingsServices
         await connection.OpenAsync();
 
         string query = """
-            UPDATE public.course_booking
+            UPDATE public.course_bookings
             SET
                 course_id = @CourseId,
                 member_name = @MemberName,
@@ -97,7 +97,7 @@ public class BookingsServices : IBookingsServices
         await connection.OpenAsync();
 
         string query = """
-            DELETE FROM public.course_booking
+            DELETE FROM public.course_bookings
             WHERE booking_id = @BookingId
             """;
 

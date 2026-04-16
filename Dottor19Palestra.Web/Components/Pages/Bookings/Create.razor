@@ -1,0 +1,97 @@
+﻿@page "/bookCourse/{CourseId:int}"
+@using Dottor19Palestra.Web.models
+@using Dottor19Palestra.Web.services.CoursesServices
+@using Dottor19Palestra.Web.services.BookingsServices
+
+@inject IBookingsServices BookingsServices
+@inject ICoursesServices CoursesServices
+@inject NavigationManager Nav
+@inject ILogger<Create> Logger
+
+@if(_course is null)
+{
+    <p>Loading...</p>
+    return;
+}
+<h3>Book Course: @_course.CourseName</h3>
+
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger mb-2" role="alert">
+        @_errorMessage
+    </div>
+}
+
+<EditForm Model="_newBooking" OnValidSubmit="InsertBookingAsync">
+    <DataAnnotationsValidator />
+
+    <ValidationSummary class="border rounded border-danger bg-danger-subtle" />
+
+    <label for="txtMemberName">Nome Partecipante</label>
+    <InputText @bind-Value="_newBooking.MemberName"
+               id="txtMemberName"
+               class="form-control"
+               required/>
+
+    <label for="txtPhone">Telefono</label>
+    <InputText @bind-Value="_newBooking.Phone"
+               id="txtPhone"
+               class="form-control" />
+
+    <label for="txtEmail">Email</label>
+    <InputText @bind-Value="_newBooking.Email"
+               id="txtEmail"
+               class="form-control" />
+
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+    <a href="/series" class="btn btn-secondary mt-2">Undo</a>
+
+</EditForm>
+
+@code {
+    [Parameter]
+    public int CourseId { get; set; }
+    private Course? _course;
+    private Booking _newBooking = new();
+    private string? _errorMessage;
+
+    protected async override Task OnInitializedAsync()
+    {
+        try
+        {
+            _course = await CoursesServices.GetCourseByIdAsync(CourseId);
+            _newBooking.CourseId = _course.CourseId;
+            if (_course is null)
+            {
+                _errorMessage = "Course not found.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error occurred while fetching the course.");
+            _errorMessage = "An error occurred while fetching the course. Please try again.";
+        }
+    }
+
+    private async Task InsertBookingAsync()
+    {
+        if(_newBooking.Phone is not null || _newBooking.Email is not null)
+        {
+            try
+            {
+                await BookingsServices.InsertBookingAsync(_newBooking);
+                Nav.NavigateTo("/Courses");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error occurred while saving the booking.");
+                _errorMessage = "An error occurred while saving the booking. Please try again.";
+            }
+        }
+        else
+        {
+            _errorMessage = "Inserisci almeno il numero di telefono o la mail.";
+        }
+    }
+}
