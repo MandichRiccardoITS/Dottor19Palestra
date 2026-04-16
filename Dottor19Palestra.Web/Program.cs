@@ -1,10 +1,19 @@
 using Dottor19Palestra.Web.Components;
+using Dottor19Palestra.Web.services.BookingsServices;
+using Dottor19Palestra.Web.services.CoursesServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddScoped<IBookingsServices, BookingsServices>();
+builder.Services.AddScoped<ICoursesServices, CoursesServices>();
+
+// traduce in automatico da snake_casing a PascalCasing nelle query al db
+// in modo che non serve fare snake_casing as PascalCasing
+Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
 
 var app = builder.Build();
 

@@ -1,0 +1,28 @@
+﻿@using Dottor19Palestra.Web.services.CoursesServices
+@using Dottor19Palestra.Web.models
+@inject ICoursesServices CoursesServices
+@inject NavigationManager Nav
+@inject ILogger<CourseRow> Logger
+@inject IJSRuntime JS
+
+@if (Course is not null)
+{
+    <tr>
+        <td>@Course.CourseName</td>
+        <td>@Course.InstructorName</td>
+        <td>@Course.CourseDate</td>
+        <td>@Course.StartTime</td>
+        <td>@Course.EndTime</td>
+        <td>@Course.MaxParticipants</td>
+
+        <td>
+            <a class="btn btn-primary" href="bookCourse/@Course.CourseId">Prenota un posto</a>
+        </td>
+    </tr>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public Course Course { get; set; } = default!;
+}

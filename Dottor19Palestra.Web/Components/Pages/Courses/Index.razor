@@ -1,0 +1,36 @@
+﻿@page "/Courses"
+@using Dottor19Palestra.Web.Components.Courses
+@using Dottor19Palestra.Web.models
+@using Dottor19Palestra.Web.services.CoursesServices
+
+@inject ICoursesServices CoursesServices
+@inject NavigationManager Nav
+
+<h3>Corsi (@_list.Count())</h3>
+
+<a href="Courses/create" class="btn btn-primary mt-3 mb-3">Crea un nuovo Corso</a>
+
+<table class="table table-striped text-center">
+    <tr>
+        <th>Nome Corso</th>
+        <th>Nome Istruttore</th>
+        <th>Data Corso</th>
+        <th>Ora Inizio</th>
+        <th>Ora Fine</th>
+        <th>Massimo Partecipanti</th>
+    </tr>
+    @foreach (var course in _list)
+    {
+        <CourseRow Course="course" />
+    }
+</table>
+
+@code {
+    private IEnumerable<Course> _list = [];
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _list = await CoursesServices.GetCoursesAsync();
+    }
+}

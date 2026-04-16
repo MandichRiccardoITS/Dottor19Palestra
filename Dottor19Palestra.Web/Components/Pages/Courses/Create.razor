@@ -1,0 +1,77 @@
+﻿@page "/courses/create"
+@using Dottor19Palestra.Web.models
+@using Dottor19Palestra.Web.services.CoursesServices
+
+@inject ICoursesServices CoursesServices
+@inject NavigationManager Nav
+@inject ILogger<Create> Logger
+
+
+<h3>Crea un nuovo Corso</h3>
+
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger mb-2" role="alert">
+        @_errorMessage
+    </div>
+}
+
+<EditForm Model="_newCourse" OnValidSubmit="InsertCourseAsync">
+    <DataAnnotationsValidator />
+
+    <ValidationSummary class="border rounded border-danger bg-danger-subtle" />
+
+    <label for="txtCourseName">Nome Corso</label>
+    <InputText @bind-Value="_newCourse.CourseName"
+               id="txtCourseName"
+               class="form-control" />
+
+    <label for="txtInstructorName">Nome Istruttore</label>
+    <InputText @bind-Value="_newCourse.InstructorName"
+               id="txtInstructorName"
+               class="form-control" />
+
+    <label for="dataCourseDate">Data Corso</label>
+    <InputDate @bind-Value="_newCourse.CourseDate"
+                 id="dataCourseDate"
+                 class="form-control" />
+
+    <label for="timeStartTime">Orario di Inizio</label>
+    <InputDate Type="InputDateType.Time" @bind-Value="_newCourse.StartTime"
+               id="timeStartTime"
+               class="form-control" />
+
+    <label for="timeEndTime">Orario di Fine</label>
+    <InputDate Type="InputDateType.Time" @bind-Value="_newCourse.EndTime"
+               id="timeEndTime"
+               class="form-control" />
+
+    <label for="numMaxPartecipants">Numero Massimo di Partecipanti</label>
+    <InputNumber @bind-Value="_newCourse.MaxParticipants"
+                 id="numMaxPartecipants"
+                 class="form-control" />
+
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+    <a href="/series" class="btn btn-secondary mt-2">Undo</a>
+
+</EditForm>
+
+@code {
+    private Course _newCourse = new();
+    private string? _errorMessage;
+
+    private async Task InsertCourseAsync()
+    {
+        try
+        {
+            await CoursesServices.InsertCourseAsync(_newCourse);
+            Nav.NavigateTo("/Courses");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error occurred while saving the course.");
+            _errorMessage = "An error occurred while saving the course. Please try again.";
+        }
+    }
+}
